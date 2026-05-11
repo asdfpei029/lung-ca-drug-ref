@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>肺癌治療藥物速查系統 v2</title>
+<style>
+:root {
+  --bg:#f8f7f4;--surface:#fff;--surface2:#f2f0eb;--border:#e2dfd8;--border2:#ccc9c0;
+  --text:#1a1917;--text2:#5a5850;--text3:#9a9890;
+  --accent:#185FA5;--accent-bg:#E6F1FB;--accent-text:#0C447C;
+  --success:#3B6D11;--success-bg:#EAF3DE;--success-text:#27500A;
+  --warn:#854F0B;--warn-bg:#FAEEDA;--warn-text:#633806;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;--danger-text:#791F1F;
+  --chemo:#533AB7;--chemo-bg:#EEEDFE;--chemo-text:#3C3489;
+  --immuno:#0F6E56;--immuno-bg:#E1F5EE;--immuno-text:#085041;
+  --targeted:#993C1D;--targeted-bg:#FAECE7;--targeted-text:#712B13;
+  --angio:#185FA5;--angio-bg:#E6F1FB;--angio-text:#0C447C;
+  --adc:#7F77DD;--adc-bg:#EEEDFE;--adc-text:#3C3489;
+  --bite:#D4537E;--bite-bg:#FBEAF0;--bite-text:#72243E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0;z-index:10}
+.header-title{font-size:15px;font-weight:600;white-space:nowrap}
+.header-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.search-wrap{flex:1;max-width:360px;position:relative}
+.search-wrap input{width:100%;padding:7px 12px 7px 34px;border:1px solid var(--border2);border-radius:8px;font-size:13px;background:var(--bg);color:var(--text);outline:none}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.drug-count{font-size:11px;color:var(--text3);white-space:nowrap}
+.main{display:flex;flex:1;overflow:hidden}
+.list-pane{width:340px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.cat-bar{padding:10px 14px 6px;border-bottom:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap}
+.sub-bar{padding:6px 14px 8px;border-bottom:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap;background:var(--surface2);display:none}
+.sub-bar.visible{display:flex}
+.filter-btn{padding:4px 10px;border-radius:16px;border:1px solid var(--border2);background:transparent;font-size:11px;color:var(--text2);cursor:pointer;transition:all .15s}
+.filter-btn:hover{background:var(--surface2)}
+.filter-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.filter-btn.active.chemo{background:var(--chemo);border-color:var(--chemo)}
+.filter-btn.active.immuno{background:var(--immuno);border-color:var(--immuno)}
+.filter-btn.active.targeted{background:var(--targeted);border-color:var(--targeted)}
+.filter-btn.active.angio{background:var(--angio);border-color:var(--angio)}
+.filter-btn.active.adc{background:var(--adc);border-color:var(--adc)}
+.filter-btn.active.bite{background:var(--bite);border-color:var(--bite)}
+.drug-list{flex:1;overflow-y:auto;padding:6px 0}
+.drug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;display:flex;align-items:flex-start;gap:9px}
+.drug-item:hover{background:var(--surface2)}
+.drug-item.active{background:var(--accent-bg)}
+.drug-item-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.drug-item-info{flex:1;min-width:0}
+.drug-item-generic{font-size:13px;font-weight:500;color:var(--text)}
+.drug-item-brand{font-size:11px;color:var(--text3);margin-top:1px}
+.drug-item-meta{display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}
+.tag{font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500}
+.tag-chemo{background:var(--chemo-bg);color:var(--chemo-text)}
+.tag-immuno{background:var(--immuno-bg);color:var(--immuno-text)}
+.tag-targeted{background:var(--targeted-bg);color:var(--targeted-text)}
+.tag-angio{background:var(--angio-bg);color:var(--angio-text)}
+.tag-adc{background:var(--adc-bg);color:var(--adc-text)}
+.tag-bite{background:var(--bite-bg);color:var(--bite-text)}
+.tag-gene{background:var(--surface2);color:var(--text2)}
+.label-ver{font-size:10px;color:var(--text3)}
+.badge-notw{font-size:10px;padding:1px 6px;background:var(--warn-bg);color:var(--warn-text);border-radius:3px}
+.badge-nonnccn{font-size:10px;padding:1px 6px;background:#fff3cd;color:#856404;border-radius:3px;border:1px solid #ffc107}
+.detail-pane{flex:1;overflow-y:auto;background:var(--bg)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text3);gap:10px}
+.empty-icon{font-size:36px;opacity:.25}
+.detail-content{display:none;padding:22px 26px;max-width:740px}
+.detail-content.visible{display:block}
+.detail-header{padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.detail-generic{font-size:21px;font-weight:600}
+.detail-brand{font-size:13px;color:var(--text2);margin-top:2px}
+.detail-tags{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.detail-source{margin-top:8px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.detail-source a{color:var(--accent);text-decoration:none;font-size:11px}
+.detail-source a:hover{text-decoration:underline}
+.section{margin-bottom:18px}
+.section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:8px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px}
+.card+.card{margin-top:7px}
+.indication-item{padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;display:flex;align-items:baseline;gap:7px}
+.indication-item:last-child{border-bottom:none;padding-bottom:0}
+.indication-item:first-child{padding-top:0}
+.nccn-badge{font-size:10px;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.nccn-preferred{background:var(--success-bg);color:var(--success-text)}
+.nccn-acceptable{background:var(--surface2);color:var(--text2)}
+.nccn-cat1{background:var(--accent-bg);color:var(--accent-text)}
+.dose-main{font-size:14px;font-weight:500;margin-bottom:5px}
+.dose-note{font-size:12px;color:var(--text2);margin-top:2px}
+.adj-table{width:100%;border-collapse:collapse;font-size:12px}
+.adj-table th{text-align:left;font-size:11px;font-weight:600;color:var(--text3);padding:5px 9px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.adj-table td{padding:7px 9px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+.adj-table tr:last-child td{border-bottom:none}
+.adj-status{font-size:10px;padding:2px 6px;border-radius:3px;white-space:nowrap;display:inline-block}
+.adj-ok{background:var(--success-bg);color:var(--success-text)}
+.adj-caution{background:var(--warn-bg);color:var(--warn-text)}
+.adj-avoid{background:var(--danger-bg);color:var(--danger-text)}
+.adj-no-data{background:var(--surface2);color:var(--text2)}
+.adj-detail{font-size:11px;color:var(--text2);margin-top:2px}
+.adj-note{margin-top:7px;padding:7px 9px;background:var(--surface2);border-radius:5px;font-size:12px;color:var(--text2);border-left:3px solid var(--border2)}
+.adr-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.adr-box{border-radius:7px;padding:11px 13px}
+.adr-box-title{font-size:10px;font-weight:600;margin-bottom:7px;text-transform:uppercase;letter-spacing:.04em}
+.adr-box.serious{background:var(--danger-bg)}
+.adr-box.serious .adr-box-title{color:var(--danger-text)}
+.adr-box.common{background:var(--surface2)}
+.adr-box.common .adr-box-title{color:var(--text3)}
+.adr-item{font-size:12px;color:var(--text);padding:2px 0;display:flex;align-items:baseline;gap:5px}
+.adr-dot{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0;margin-top:5px}
+.adr-box.serious .adr-dot{color:var(--danger)}
+.adr-box.common .adr-dot{color:var(--text3)}
+.blackbox{background:var(--text);color:#fff;border-radius:7px;padding:9px 13px;margin-top:7px;font-size:12px}
+.blackbox-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.pretreat-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.pretreat-item:last-child{border-bottom:none}
+.pretreat-label{font-size:10px;font-weight:600;color:var(--text3);min-width:76px;padding-top:1px;text-transform:uppercase;letter-spacing:.04em}
+.pretreat-value{color:var(--text)}
+.tw-row{display:flex;gap:7px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.tw-row:last-child{border-bottom:none}
+.tw-label{font-size:10px;font-weight:600;color:var(--text3);min-width:80px;padding-top:1px;text-transform:uppercase;letter-spacing:.04em}
+.tw-val{color:var(--text);flex:1}
+.status-available{color:var(--success);font-weight:500}
+.status-partial{color:var(--warn);font-weight:500}
+.status-na{color:var(--danger);font-weight:500}
+.footer-note{margin-top:20px;padding:10px 14px;background:var(--surface2);border-radius:7px;font-size:11px;color:var(--text2);border:1px solid var(--border)}
+.mobile-back{display:none;align-items:center;gap:7px;padding:13px 18px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px;color:var(--accent);cursor:pointer}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:700px){
+  .list-pane{width:100%}
+  .detail-pane{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:var(--bg);overflow-y:auto}
+  .detail-pane.mobile-open{display:block}
+  .mobile-back{display:flex}
+  .adr-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div><div class="header-title">肺癌治療藥物速查</div><div class="header-sub">Lung Cancer Drug Reference · NCCN / FDA / TFDA</div></div>
+  <div class="search-wrap"><span class="search-icon">⌕</span><input type="text" id="searchInput" placeholder="搜尋學名或商品名…" oninput="filterDrugs()"></div>
+  <div class="drug-count" id="drugCount"></div>
+</div>
+<div class="main">
+  <div class="list-pane">
+    <div class="cat-bar" id="catBar">
+      <button class="filter-btn active" data-cat="all" onclick="setCat('all',this)">全部</button>
+      <button class="filter-btn chemo" data-cat="chemo" onclick="setCat('chemo',this)">化療</button>
+      <button class="filter-btn immuno" data-cat="immuno" onclick="setCat('immuno',this)">免疫治療</button>
+      <button class="filter-btn targeted" data-cat="targeted" onclick="setCat('targeted',this)">標靶治療</button>
+      <button class="filter-btn angio" data-cat="angio" onclick="setCat('angio',this)">Antiangiogenic</button>
+      <button class="filter-btn adc" data-cat="adc" onclick="setCat('adc',this)">ADC</button>
+      <button class="filter-btn bite" data-cat="bite" onclick="setCat('bite',this)">BiTE</button>
+    </div>
+    <div class="sub-bar" id="subBar">
+      <button class="filter-btn active" data-gene="all" onclick="setGene('all',this)">全部標靶</button>
+      <button class="filter-btn" data-gene="EGFR" onclick="setGene('EGFR',this)">EGFR</button>
+      <button class="filter-btn" data-gene="ALK" onclick="setGene('ALK',this)">ALK</button>
+      <button class="filter-btn" data-gene="ROS1" onclick="setGene('ROS1',this)">ROS1</button>
+      <button class="filter-btn" data-gene="MET" onclick="setGene('MET',this)">MET</button>
+      <button class="filter-btn" data-gene="RET" onclick="setGene('RET',this)">RET</button>
+      <button class="filter-btn" data-gene="KRAS" onclick="setGene('KRAS',this)">KRAS</button>
+      <button class="filter-btn" data-gene="BRAF" onclick="setGene('BRAF',this)">BRAF</button>
+      <button class="filter-btn" data-gene="HER2" onclick="setGene('HER2',this)">HER2</button>
+      <button class="filter-btn" data-gene="NTRK" onclick="setGene('NTRK',this)">NTRK</button>
+    </div>
+    <div class="drug-list" id="drugList"></div>
+  </div>
+  <div class="detail-pane" id="detailPane">
+    <div class="mobile-back" onclick="closePanel()">← 返回列表</div>
+    <div class="empty-state" id="emptyState"><div class="empty-icon">⊕</div><div style="font-size:14px">選擇左側藥物查看詳細資料</div></div>
+    <div class="detail-content" id="detailContent"></div>
+  </div>
+</div>
+<script>
+var DRUGS=[
+/* ══════════════════════════════════════════════
+   化療 Chemotherapy
+══════════════════════════════════════════════ */
+{id:"cisplatin",generic:"Cisplatin",brand:"Platinol / 學名藥",category:"chemo",subclass:"鉑類",route:"IV",tw_available:true,nonnccn:false,
+label_source:"DailyMed（current）",label_url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a32820f7-9ff6-4c13-a96a-4483a943fe82",nccn_ver:"NCCN NSCLC/SCLC 2025",
+indications:[
+  {text:"NSCLC 一線：含鉑雙藥化療骨幹（配合 pemetrexed、gemcitabine、vinorelbine 等）",badge:"preferred",cat:"cat1"},
+  {text:"LS-SCLC：配合 etoposide 同步化放療",badge:"preferred",cat:"cat1"},
+  {text:"惡性肋膜間皮瘤：配合 pemetrexed",badge:"preferred",cat:null}
+],
+dosing:{main:"75 mg/m² IV Q3W（最常用）；或 25–30 mg/m²/day × 3 days Q3W",notes:["給藥前後積極水化（≥2L 生理食鹽水）","需電解質補充（Mg、K）","輸注前抗嘔藥（NK1 拮抗劑 + 5-HT3 拮抗劑 + dexamethasone）"]},
+adjustment:{
+  renal:{status:"avoid",label:"腎功能不全需謹慎／禁忌",rules:[
+    {range:"CrCl ≥ 60 mL/min",action:"標準劑量",status:"ok"},
+    {range:"CrCl 45–59 mL/min",action:"減量 25–50%，或考慮換 carboplatin",status:"caution"},
+    {range:"CrCl < 45 mL/min",action:"官方不建議使用；臨床上多改用 carboplatin",status:"avoid"}
+  ],clinical_note:"Cisplatin 為強腎毒性藥物，使用前後水化至關重要；CrCl < 60 建議評估是否改用 carboplatin"},
+  hepatic:{status:"ok",label:"通常不需調整",rules:[{range:"肝功能損傷",action:"主要經腎排除，肝功能影響較小",status:"ok"}],clinical_note:null},
+  toxicity_note:"Grade 3–4 腎毒性：停藥；嚴重電解質異常（Mg < 0.4 mmol/L）：補充後再評估"
+},
+adr:{serious:["腎毒性（劑量限制性，累積性）","重度噁心嘔吐（高致吐性）","神經毒性（周邊神經病變）","耳毒性（高頻聽力喪失）","骨髓抑制"],common:["電解質異常（低 Mg、低 K、低 Na）","疲倦","食慾不振","脫髮"],blackbox:"腎毒性、骨髓抑制、嘔吐、耳毒性（FDA Black Box）"},
+pretreatment:[
+  {label:"水化",value:"給藥前 ≥1L NS over 2–4h；給藥後 ≥1L NS；共需 3–4L/day"},
+  {label:"止吐",value:"NK1 拮抗劑 + 5-HT3 拮抗劑 + dexamethasone（三聯止吐）"},
+  {label:"電解質",value:"給藥前檢查並補充 Mg、K"}
+],
+monitoring:["每週期前：BUN/Cr、CrCl 計算、電解質（Mg、K、Na）","聽力評估（累積劑量高時）","每週期前 CBC"],
+interactions:["Aminoglycosides：加重腎毒性，避免同時使用","Loop diuretics：加重耳毒性","NSAIDs：影響腎血流，CrCl < 80 避免使用"],
+tw_status:{available:true,nhia_note:"健保常規給付，為含鉑化療標準成分"}},
+
+{id:"carboplatin",generic:"Carboplatin",brand:"Paraplatin / 學名藥",category:"chemo",subclass:"鉑類",route:"IV",tw_available:true,nonnccn:false,
+label_source:"DailyMed（current）",label_url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48aa7ef3-9f44-2a08-e054-00144ff88e88",nccn_ver:"NCCN NSCLC/SCLC 2025",
+indications:[
+  {text:"NSCLC 一線：含鉑雙藥或含免疫治療組合（腎功能不佳者優先選擇）",badge:"preferred",cat:"cat1"},
+  {text:"ES-SCLC 一線：carboplatin + etoposide + atezolizumab/durvalumab",badge:"preferred",cat:"cat1"},
+  {text:"腎功能不佳、老年或體能狀態差者取代 cisplatin 首選",badge:"preferred",cat:null}
+],
+dosing:{main:"AUC 5–6 IV Q3W（Calvert formula：dose = AUC × (GFR + 25)）",notes:["AUC 5 用於組合化療；AUC 6 用於單藥","GFR 建議以 Cockcroft-Gault 或 CKD-EPI 計算","最高 GFR 上限建議 cap 125 mL/min（避免劑量過高）"]},
+adjustment:{
+  renal:{status:"caution",label:"依腎功能計算劑量",rules:[
+    {range:"CrCl ≥ 60 mL/min",action:"標準 AUC 計算，不需特別調整",status:"ok"},
+    {range:"CrCl 41–59 mL/min",action:"Calvert formula 自動減量，確認計算正確",status:"caution"},
+    {range:"CrCl 16–40 mL/min",action:"仍可使用，劑量依 Calvert 計算顯著降低；需密切監測骨髓毒性",status:"caution"},
+    {range:"CrCl ≤ 15 mL/min",action:"資料有限，不建議使用",status:"avoid"}
+  ],clinical_note:"Carboplatin 本身腎毒性遠低於 cisplatin，但排泄仍依賴腎功能；劑量計算正確比調整比例更重要"},
+  hepatic:{status:"ok",label:"不需調整",rules:[{range:"肝功能損傷",action:"主要腎排泄，肝功能影響極小",status:"ok"}],clinical_note:null},
+  toxicity_note:"骨髓抑制為劑量限制性毒性（尤其 thrombocytopenia）；Grade 4 blood toxicity：下次減量 25%"
+},
+adr:{serious:["骨髓抑制（血小板減少為主，較 cisplatin 嚴重）","過敏反應（累積使用後風險上升）","腎毒性（遠較 cisplatin 低）"],common:["噁心嘔吐（中度致吐性）","疲倦","周邊神經病變（輕於 cisplatin）","ALT/AST 上升"],blackbox:"骨髓抑制、嘔吐、腎毒性、過敏反應（FDA Black Box）"},
+pretreatment:[
+  {label:"止吐",value:"5-HT3 拮抗劑 + dexamethasone（AUC ≥5 加 NK1 拮抗劑）"},
+  {label:"過敏預防",value:"再次使用（≥6 cycles）時過敏風險上升，預先備妥 H1/H2 blocker + corticosteroid"}
+],
+monitoring:["每週期前：CBC with diff、BUN/Cr、電解質","過敏反應監測（尤其 ≥6 cycles 使用者）"],
+interactions:["Aminoglycosides：加重腎毒性","骨髓抑制藥物：加重血毒性"],
+tw_status:{available:true,nhia_note:"健保常規給付"}},
+
+{id:"pemetrexed",generic:"Pemetrexed",brand:"ALIMTA（原廠）/ 多項學名藥",category:"chemo",subclass:"抗代謝（Antifolate）",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/214657s006lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"非鱗狀 NSCLC 一線（+ cisplatin 或 carboplatin）",badge:"preferred",cat:"cat1"},
+  {text:"非鱗狀 NSCLC 一線（+ pembrolizumab + platinum）",badge:"preferred",cat:"cat1"},
+  {text:"非鱗狀 NSCLC 維持治療（single agent）",badge:"preferred",cat:"cat1"},
+  {text:"惡性肋膜間皮瘤一線（+ cisplatin）",badge:"acceptable",cat:null}
+],
+dosing:{main:"500 mg/m² IV Q3W（Day 1）",notes:["輸注時間 10 分鐘","配合 cisplatin：先給 pemetrexed，30 分鐘後給 cisplatin"]},
+adjustment:{
+  renal:{status:"caution",label:"CrCl < 45 不建議使用",rules:[
+    {range:"CrCl ≥ 45 mL/min",action:"標準劑量",status:"ok"},
+    {range:"CrCl 45–79 mL/min",action:"可用，但毒性風險上升，配合 B12/葉酸補充更重要",status:"caution"},
+    {range:"CrCl < 45 mL/min",action:"官方不建議使用",status:"avoid"}
+  ],clinical_note:"CrCl < 80 mL/min：給藥前後 5 天禁短效 NSAIDs；給藥前後 2 天禁長效 NSAIDs（如 naproxen）"},
+  hepatic:{status:"ok",label:"通常不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"},{range:"重度",action:"資料有限，謹慎使用",status:"no_data"}],clinical_note:null},
+  toxicity_note:"Grade 3–4 neutropenia 或非血液毒性：減量 75%"
+},
+adr:{serious:["重度骨髓抑制","間質性肺炎（罕見）","腎毒性"],common:["噁心、嘔吐","黏膜炎","疲倦","皮疹（B12/葉酸可減少）","ALT/AST 上升"],blackbox:null},
+pretreatment:[
+  {label:"葉酸",value:"首次給藥前 7 天起每日口服 350–1000 mcg，持續至最後一次給藥後 21 天"},
+  {label:"維他命 B12",value:"首次給藥前 7 天 IM 1000 mcg，之後每 3 週期補充一次（可與 pemetrexed 同日）"},
+  {label:"Dexamethasone",value:"給藥前一天、當天、隔天各 4 mg PO BID（皮疹預防）"},
+  {label:"重要",value:"葉酸與 B12 補充為必要措施，不可省略"}
+],
+monitoring:["每週期前：CBC、BUN/Cr（確認 CrCl ≥ 45）、LFT","給藥前後避免 NSAIDs（CrCl < 80 者）"],
+interactions:["NSAIDs：影響排泄（見上）","Nephrotoxic drugs：避免同用"],
+tw_status:{available:true,nhia_note:"健保給付非鱗狀 NSCLC 一線（+ 鉑類）及維持治療；需符合給付條件"}},
+
+{id:"paclitaxel",generic:"Paclitaxel",brand:"Taxol / 學名藥",category:"chemo",subclass:"紫杉類",route:"IV",tw_available:true,nonnccn:false,
+label_source:"DailyMed（current）",label_url:"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d04b514-c85c-4db1-919e-21dd98172791",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"鱗狀 NSCLC 一線：paclitaxel + carboplatin（± pembrolizumab）",badge:"preferred",cat:"cat1"},
+  {text:"非鱗狀 NSCLC 一線：paclitaxel + carboplatin（當 pemetrexed 不適用時）",badge:"acceptable",cat:null}
+],
+dosing:{main:"200 mg/m² IV Q3W；或 80 mg/m² IV weekly",notes:["輸注時間：3 小時（Q3W）；1 小時（weekly）","需使用 non-DEHP、non-PVC 輸液套管"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"主要經肝代謝，腎功能影響小",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能影響代謝",rules:[
+    {range:"輕度（AST < 10× ULN，Bili 1.26–2× ULN）",action:"175→135 mg/m²",status:"caution"},
+    {range:"中度（Bili 2.01–5× ULN）",action:"175→75 mg/m²",status:"caution"},
+    {range:"重度（Bili > 5× ULN）",action:"不建議使用",status:"avoid"}
+  ],clinical_note:"Paclitaxel 主要經 CYP2C8/CYP3A4 代謝，肝功能異常時血中濃度上升"},
+  toxicity_note:"Grade 3–4 neutropenia（ANC < 500）：下次減量 20%；Grade 3 神經毒性：暫停至緩解後減量"
+},
+adr:{serious:["嚴重過敏反應（需前置用藥）","重度骨髓抑制（neutropenia）","周邊神經病變（累積性）"],common:["脫髮","關節肌肉痛（給藥後 2–3 天）","噁心嘔吐（中度）","疲倦"],blackbox:"骨髓抑制、過敏反應（FDA Black Box）"},
+pretreatment:[
+  {label:"過敏預防",value:"Dexamethasone 20 mg PO/IV（給藥前 12h 及 6h）+ Diphenhydramine 50 mg IV（給藥前 30–60min）+ H2 blocker（如 ranitidine）"},
+  {label:"重要",value:"前置用藥不可省略；首次給藥需密切監測過敏反應（前 30 分鐘）"}
+],
+monitoring:["每週期前 CBC","神經毒性評估（累積劑量 > 1000 mg/m² 時尤需注意）","過敏反應監測（給藥期間）"],
+interactions:["Strong CYP3A4/2C8 抑制劑：升高 paclitaxel 濃度","Cisplatin 先給：paclitaxel 後給（順序影響骨髓毒性）"],
+tw_status:{available:true,nhia_note:"健保常規給付"}},
+
+{id:"nab_paclitaxel",generic:"Nab-Paclitaxel",brand:"Abraxane",category:"chemo",subclass:"紫杉類",route:"IV",tw_available:true,nonnccn:false,
+label_source:"DailyMed（current）",label_url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=Paclitaxel+albumin",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"鱗狀 NSCLC 一線：nab-paclitaxel + carboplatin（± pembrolizumab）",badge:"preferred",cat:"cat1"},
+  {text:"非鱗狀 NSCLC 一線（pemetrexed 不適用時替代選擇）",badge:"acceptable",cat:null}
+],
+dosing:{main:"100 mg/m² IV weekly（Days 1, 8, 15 Q4W）",notes:["輸注時間：30 分鐘","不需 Cremophor 溶劑，過敏風險較 paclitaxel 低","不需 PVC-free 套管"]},
+adjustment:{
+  renal:{status:"ok",label:"通常不需調整",rules:[{range:"腎功能損傷",action:"主要肝代謝；腎功能影響較小",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能異常需調整",rules:[
+    {range:"輕度（Bili ≤ 1× ULN，AST > ULN）",action:"標準劑量",status:"ok"},
+    {range:"中度（Bili 1.01–2× ULN）",action:"起始 100→75 mg/m²",status:"caution"},
+    {range:"重度（Bili > 2× ULN）",action:"不建議使用",status:"avoid"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 神經毒性：暫停至 Grade 1 後以 75 mg/m² 繼續；Grade 4 血毒性：減量至 75 mg/m²"
+},
+adr:{serious:["骨髓抑制","周邊神經病變","間質性肺炎（罕見）"],common:["脫髮","疲倦","關節肌肉痛","噁心"],blackbox:"骨髓抑制（FDA Black Box）"},
+pretreatment:[{label:"前置用藥",value:"通常不需常規過敏前置用藥（無 Cremophor）；但仍需備妥急救藥物"}],
+monitoring:["每週期前 CBC","神經病變評估"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC（配合鉑類一線）；需符合給付條件"}},
+
+{id:"docetaxel",generic:"Docetaxel",brand:"Taxotere / 學名藥",category:"chemo",subclass:"紫杉類",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA（current label）",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2010/020449s059lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 二線（含鉑化療後）：單藥",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線（+ cisplatin）：當 pemetrexed/免疫治療不適用時",badge:"acceptable",cat:null}
+],
+dosing:{main:"75 mg/m² IV Q3W",notes:["輸注時間：1 小時","水腫預防 dexamethasone 須事先給藥"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"主要肝代謝，腎功能影響小",status:"ok"}],clinical_note:null},
+  hepatic:{status:"avoid",label:"肝功能不全慎用",rules:[
+    {range:"ALT/AST > 1.5× ULN 且 Bili > ULN",action:"不建議使用（毒性風險顯著上升）",status:"avoid"},
+    {range:"Bili > ULN（任何程度）",action:"不建議使用",status:"avoid"}
+  ],clinical_note:"Docetaxel 主要肝代謝（CYP3A4），肝功能異常時毒性顯著上升"},
+  toxicity_note:"Grade 4 neutropenia（≥1 week）或 febrile neutropenia：下次減量至 60 mg/m²"
+},
+adr:{serious:["重度骨髓抑制（febrile neutropenia）","液體滯留（水腫、肋膜積液）","過敏反應","肝毒性"],common:["脫髮","甲床變色","疲倦","黏膜炎","皮疹"],blackbox:"骨髓抑制、過敏反應、液體滯留、肝毒性（FDA Black Box）"},
+pretreatment:[
+  {label:"水腫預防",value:"Dexamethasone 8 mg PO BID × 3 天（給藥前一天起）"},
+  {label:"過敏預防",value:"Dexamethasone 預防方案同時涵蓋過敏預防"}
+],
+monitoring:["每週期前：CBC、LFT","液體滯留評估（體重、水腫）"],
+interactions:["Strong CYP3A4 抑制劑：升高 docetaxel 濃度（如 ketoconazole）","CYP3A4 誘導劑：降低療效"],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC 二線（含鉑化療後）"}},
+
+{id:"gemcitabine",generic:"Gemcitabine",brand:"Gemzar / 學名藥",category:"chemo",subclass:"抗代謝（核苷類似物）",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA（current label）",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020509s063lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 一線：gemcitabine + cisplatin/carboplatin（尤其鱗狀）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 二線（配合 docetaxel 或單藥）",badge:"acceptable",cat:null}
+],
+dosing:{main:"1000–1250 mg/m² IV Days 1, 8 Q3W；或 Days 1, 8, 15 Q4W",notes:["輸注時間：30 分鐘（延長輸注不建議）"]},
+adjustment:{
+  renal:{status:"caution",label:"中重度腎功能損傷需評估",rules:[
+    {range:"輕度腎功能損傷",action:"通常不需調整",status:"ok"},
+    {range:"中至重度（CrCl < 30 mL/min）",action:"無官方建議，謹慎使用；HUS 風險上升",status:"caution"}
+  ],clinical_note:"少數案例報告 HUS（hemolytic uremic syndrome）"},
+  hepatic:{status:"caution",label:"肝功能異常需評估",rules:[
+    {range:"輕至中度肝功能損傷",action:"通常不需調整，但需監測",status:"ok"},
+    {range:"重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 blood toxicity：減量 75% 或延後給藥"
+},
+adr:{serious:["骨髓抑制","間質性肺炎（約 1%）","HUS（罕見）","肝毒性"],common:["噁心嘔吐（輕中度）","發燒（類流感症狀）","皮疹","疲倦","ALT/AST 上升"],blackbox:null},
+pretreatment:[{label:"前置用藥",value:"無特定必要前置用藥；止吐依標準方案"}],
+monitoring:["每週期前：CBC、LFT、腎功能","肺部症狀監測（間質性肺炎）"],
+interactions:["放射線治療：同步使用有嚴重肺毒性風險，通常不建議同步使用"],
+tw_status:{available:true,nhia_note:"健保常規給付"}},
+
+{id:"etoposide",generic:"Etoposide",brand:"VP-16 / 學名藥",category:"chemo",subclass:"拓撲異構酶 II 抑制劑",route:"IV / PO",tw_available:true,nonnccn:false,
+label_source:"FDA（current label）",label_url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=etoposide",nccn_ver:"NCCN SCLC 2025",
+indications:[
+  {text:"ES-SCLC 一線：etoposide + cisplatin/carboplatin（± atezolizumab/durvalumab）",badge:"preferred",cat:"cat1"},
+  {text:"LS-SCLC 一線：同步化放療",badge:"preferred",cat:"cat1"},
+  {text:"SCLC 後線：oral etoposide（其他適應症後）",badge:"acceptable",cat:null}
+],
+dosing:{main:"100 mg/m² IV Days 1–3 Q3W（SCLC 一線）；或 PO 50 mg/m² × 21 days（後線）",notes:["IV 輸注時間：≥ 30–60 分鐘（過快可致低血壓）","口服吸收約 50%，與 IV 劑量換算需注意"]},
+adjustment:{
+  renal:{status:"caution",label:"腎功能影響排泄",rules:[
+    {range:"CrCl ≥ 50 mL/min",action:"標準劑量",status:"ok"},
+    {range:"CrCl 15–50 mL/min",action:"減量 25%",status:"caution"},
+    {range:"CrCl < 15 mL/min",action:"資料有限，謹慎使用",status:"no_data"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"重度肝功能損傷需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"Bili > 3× ULN 或 AST > 5× ULN",action:"減量 50%",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 4 neutropenia：下次減量 25%；febrile neutropenia：考慮 G-CSF 預防"
+},
+adr:{serious:["骨髓抑制（劑量限制性）","繼發性白血病（長期使用）","嚴重過敏反應"],common:["噁心嘔吐","脫髮","疲倦","低血壓（靜脈輸注過快）"],blackbox:"骨髓抑制（FDA Black Box）"},
+pretreatment:[{label:"前置用藥",value:"止吐依標準方案；輸注速度勿過快（低血壓預防）"}],
+monitoring:["每週期前 CBC","長期治療：監測繼發性血液惡性腫瘤"],
+interactions:["CYP3A4 誘導劑：降低 etoposide 濃度","Warfarin：增加出血風險"],
+tw_status:{available:true,nhia_note:"健保給付 SCLC 一線"}},
+
+{id:"vinorelbine",generic:"Vinorelbine",brand:"Navelbine / 學名藥",category:"chemo",subclass:"長春花鹼類",route:"IV / PO",tw_available:true,nonnccn:false,
+label_source:"FDA（current label）",label_url:"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=human&query=vinorelbine",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 一線：vinorelbine + cisplatin（術後輔助或晚期）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 後線：single agent（老年或體能差者）",badge:"acceptable",cat:null}
+],
+dosing:{main:"25–30 mg/m² IV weekly；或 PO 60–80 mg/m² weekly",notes:["IV 需緩慢注射或短輸注（6–10 min）後沖洗","Oral 版台灣有上市"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"主要肝代謝，腎功能影響小",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能影響代謝",rules:[
+    {range:"Bili 2–3× ULN",action:"減量 50%",status:"caution"},
+    {range:"Bili > 3× ULN",action:"減量 75%",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 neutropenia：延後或減量"
+},
+adr:{serious:["骨髓抑制（neutropenia）","周邊神經病變","嚴重便秘/腸阻塞（罕見）"],common:["疲倦","噁心","靜脈炎（IV 注射部位）","脫髮（較輕）"],blackbox:null},
+pretreatment:[{label:"前置用藥",value:"止吐依標準方案；IV 給藥後需充分沖洗靜脈（靜脈炎預防）"}],
+monitoring:["每週期前 CBC","神經病變評估","便秘監測"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC（含術後輔助）"}},
+
+{id:"lurbinectedin",generic:"Lurbinectedin",brand:"ZEPZELCA",category:"chemo",subclass:"Alkylating agent（DNA binding）",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2024（full approval Nov 2024）",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213706s004lbl.pdf",nccn_ver:"NCCN SCLC V2.2026",
+indications:[
+  {text:"ES-SCLC 一線維持：lurbinectedin 3.2 mg/m² + atezolizumab（4 週期誘導後維持）",badge:"preferred",cat:"cat1"},
+  {text:"轉移性 SCLC 二線：含鉑化療後進展（單藥）",badge:"preferred",cat:null}
+],
+dosing:{main:"3.2 mg/m² IV Q3W（維持或二線單藥）",notes:["輸注時間：60 分鐘","維持治療：搭配 atezolizumab 1200 mg Q3W"]},
+adjustment:{
+  renal:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度腎功能損傷",action:"不需調整",status:"ok"},
+    {range:"中至重度腎功能損傷",action:"資料有限，謹慎使用",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能異常需評估",rules:[
+    {range:"輕度（Bili ≤ 1.5× ULN）",action:"不需調整",status:"ok"},
+    {range:"中度（Bili 1.5–3× ULN）",action:"謹慎，可能需減量",status:"caution"},
+    {range:"重度（Bili > 3× ULN）",action:"不建議使用",status:"avoid"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 4 neutropenia 或 febrile neutropenia：下次減量至 2.6 mg/m²；需考慮預防性 G-CSF（合併 atezolizumab 時）"
+},
+adr:{serious:["重度骨髓抑制（neutropenia、febrile neutropenia）","血小板減少","肝毒性"],common:["疲倦","噁心","食慾下降","便秘","ALT/AST 上升"],blackbox:null},
+pretreatment:[
+  {label:"G-CSF",value:"與 atezolizumab 合併維持治療時，建議預防性 G-CSF 以降低 febrile neutropenia 風險"},
+  {label:"止吐",value:"中度致吐性；5-HT3 拮抗劑 + dexamethasone"}
+],
+monitoring:["每週期前：CBC with diff（Day 1 ANC ≥ 1500, Plt ≥ 100,000）","LFT 監測"],
+interactions:["Strong CYP3A4 誘導劑：避免使用（降低 lurbinectedin 濃度）"],
+tw_status:{available:true,nhia_note:"台灣已上市；健保給付狀態請查最新版本"}},
+
+{id:"uft",generic:"Tegafur-Uracil（UFT）",brand:"UFT Taiho / 友得 UFT",category:"chemo",subclass:"口服 5-FU 前驅藥",route:"PO",tw_available:true,nonnccn:true,
+label_source:"TFDA 核准仿單（台灣）",label_url:"https://www.fda.gov.tw",nccn_ver:"⚠️ 非 NCCN 收載；依日本／台灣指引",
+indications:[
+  {text:"早期 NSCLC 術後輔助治療（Stage I 腺癌，尤其 Stage IA > 2cm 及 IB）",badge:"acceptable",cat:null},
+  {text:"晚期 NSCLC：部分亞洲地區用於體能差無法耐受鉑類化療者",badge:"acceptable",cat:null}
+],
+dosing:{main:"250 mg/m²/day（以 tegafur 計）PO，分 3 次口服，共 2 年（術後輔助）",notes:["標準劑量通常為 400 mg/day（tegafur 成分）","可隨餐或空腹服用","每 100 mg 膠囊含 tegafur 100 mg + uracil 224 mg"]},
+adjustment:{
+  renal:{status:"caution",label:"腎功能影響代謝",rules:[
+    {range:"輕至中度腎功能損傷",action:"謹慎使用，監測毒性",status:"caution"},
+    {range:"重度腎功能損傷",action:"避免使用",status:"avoid"}
+  ],clinical_note:"主要代謝為 5-FU，腎功能不佳時可能蓄積"},
+  hepatic:{status:"caution",label:"肝毒性為主要顧慮",rules:[
+    {range:"基線肝功能正常",action:"使用中需定期監測；UFT 相關肝損傷為重要不良反應",status:"caution"},
+    {range:"基線肝功能異常（ALT/AST 或 Bili 上升）",action:"謹慎或避免",status:"avoid"}
+  ],clinical_note:"UFT 相關肝毒性（ALT/AST 上升、黃疸）為臨床重要不良反應，需定期監測"},
+  toxicity_note:"Grade 3 以上肝毒性或消化道毒性：暫停或減量"
+},
+adr:{serious:["肝毒性（ALT/AST 上升、黃疸）","重度腹瀉（少見）","間質性肺炎（罕見）"],common:["噁心、食慾下降","疲倦","輕度骨髓抑制","皮膚色素沉著"],blackbox:null},
+pretreatment:[{label:"注意",value:"飲酒可能影響代謝（CYP2A6 誘導），謹慎建議"}],
+monitoring:["每月：LFT（前 6 個月尤其重要）","定期 CBC","肺部症狀監測"],
+interactions:["Warfarin：增加出血風險（CYP2C9 抑制）","Phenytoin：升高血中濃度"],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC 術後輔助（Stage I）；請查最新給付規定"}},
+
+/* ══════════════════════════════════════════════
+   免疫治療 Immunotherapy
+══════════════════════════════════════════════ */
+{id:"pembrolizumab",generic:"Pembrolizumab",brand:"KEYTRUDA",category:"immuno",subclass:"PD-1 inhibitor",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2026-02",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/125514Orig1s186lbl.pdf",nccn_ver:"NCCN NSCLC/SCLC 2025",
+indications:[
+  {text:"NSCLC 一線單藥：PD-L1 TPS ≥ 50%，無 EGFR/ALK 突變",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線：非鱗狀 + pemetrexed + platinum（無論 PD-L1）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線：鱗狀 + paclitaxel/nab-paclitaxel + carboplatin",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 二線後：PD-L1 TPS ≥ 1%（含鉑化療後）",badge:"acceptable",cat:null},
+  {text:"ES-SCLC 一線：+ etoposide + carboplatin（NCCN acceptable）",badge:"acceptable",cat:null}
+],
+dosing:{main:"200 mg IV Q3W；或 400 mg IV Q6W",notes:["輸注時間：30 分鐘（需 0.2–5 μm 過濾器）","最長治療期：24 個月（若未進展）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至重度腎功能損傷",action:"PK 不受腎功能影響，不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需謹慎",rules:[
+    {range:"輕度（Bili ≤ 1.5× ULN）",action:"不需調整",status:"ok"},
+    {range:"中至重度（Bili > 1.5× ULN）",action:"資料有限；且 pembrolizumab 本身可能造成免疫性肝炎",status:"caution"}
+  ],clinical_note:"基線肝功能異常需排除肝轉移或既有肝病"},
+  toxicity_note:"irAE 分級管理：Grade 2 多數暫停 + corticosteroid；Grade 3–4 永久停藥 + prednisone 1–2 mg/kg/day"
+},
+adr:{serious:["免疫性肺炎（pneumonitis）","免疫性肝炎","免疫性腸炎（colitis）","免疫性內分泌病變（甲狀腺炎、腎上腺炎、垂體炎）","免疫性腎炎"],common:["疲倦","皮疹／搔癢","腹瀉","食慾下降","關節痛"],blackbox:null},
+pretreatment:[
+  {label:"基線評估",value:"LFT、TFT（甲狀腺功能）、腎功能、血糖、胸部影像"},
+  {label:"前置用藥",value:"無常規前置用藥需求"}
+],
+monitoring:["每次前：LFT、TFT、血糖","出現呼吸困難/腹瀉/黃疸→立即評估 irAE","每 6–12 週胸部影像"],
+interactions:["系統性類固醇（治療前）：避免，可能降低療效（治療 irAE 時的類固醇不影響療效）"],
+tw_status:{available:true,nhia_note:"健保給付多項 NSCLC 適應症；需符合 9.69 給付規定，需 PD-L1 檢測報告"}},
+
+{id:"atezolizumab",generic:"Atezolizumab",brand:"TECENTRIQ",category:"immuno",subclass:"PD-L1 inhibitor",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761034s057lbl.pdf",nccn_ver:"NCCN NSCLC/SCLC 2025",
+indications:[
+  {text:"NSCLC 一線：非鱗狀 + bevacizumab + carboplatin + paclitaxel（ABCP）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線：高 PD-L1（TC ≥ 50% 或 IC ≥ 10%）單藥，無 EGFR/ALK 突變",badge:"preferred",cat:"cat1"},
+  {text:"ES-SCLC 一線：+ carboplatin + etoposide（接續 lurbinectedin + atezo 維持）",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"1200 mg IV Q3W；或 840 mg Q2W；或 1680 mg Q4W",notes:["輸注時間：首次 60 分鐘，後續可縮短至 30 分鐘","需 0.2–0.22 μm 過濾器"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能程度",action:"PK 不受腎功能影響",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"資料有限，謹慎",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"irAE 管理同其他 PD-L1 抑制劑：Grade 2 暫停，Grade 3–4 永久停藥 + 類固醇"
+},
+adr:{serious:["免疫性肺炎","免疫性肝炎","免疫性腸炎","內分泌病變"],common:["疲倦","食慾下降","噁心","皮疹"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"LFT、TFT、腎功能、血糖"}],
+monitoring:["每次前：LFT、TFT","irAE 症狀監測"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC 及 SCLC 相關適應症；需符合給付規定"}},
+
+{id:"durvalumab",generic:"Durvalumab",brand:"IMFINZI",category:"immuno",subclass:"PD-L1 inhibitor",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761069s050lbl.pdf",nccn_ver:"NCCN NSCLC/SCLC 2025",
+indications:[
+  {text:"Unresectable Stage III NSCLC：同步化放療後鞏固治療（PACIFIC trial）",badge:"preferred",cat:"cat1"},
+  {text:"ES-SCLC 一線：+ carboplatin + etoposide（再接 durvalumab 維持）",badge:"preferred",cat:"cat1"},
+  {text:"LS-SCLC：同步化放療後鞏固治療（ADRIATIC trial，Category 1）",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"10 mg/kg IV Q2W；或 1500 mg IV Q4W（NSCLC 鞏固治療）",notes:["輸注時間：60 分鐘","SCLC：1500 mg Q4W 維持治療"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"資料有限，謹慎",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"irAE 管理同其他免疫治療：Grade 2 暫停，Grade 3–4 永久停藥"
+},
+adr:{serious:["免疫性肺炎（Stage III NSCLC 鞏固後風險較高）","免疫性肝炎","內分泌病變"],common:["咳嗽","疲倦","呼吸困難","皮疹"],blackbox:null},
+pretreatment:[{label:"注意",value:"Stage III NSCLC：同步化放療結束後 1–42 天內開始，需確認無 Grade ≥ 2 肺炎"}],
+monitoring:["肺部症狀密切監測（Stage III 化放療後肺炎鑑別）","LFT、TFT"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 Stage III NSCLC 鞏固治療及 ES-SCLC；需符合給付規定"}},
+
+{id:"nivolumab",generic:"Nivolumab",brand:"OPDIVO",category:"immuno",subclass:"PD-1 inhibitor",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/125554s128lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 一線：nivolumab + ipilimumab（PD-L1 ≥ 1%，無 EGFR/ALK）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線：nivolumab + ipilimumab + 2 cycles 化療（無論 PD-L1）",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 二線：PD-L1 ≥ 1%（含鉑化療後），單藥",badge:"acceptable",cat:null}
+],
+dosing:{main:"360 mg IV Q3W（+ ipilimumab）；或 240 mg Q2W；或 480 mg Q4W（單藥）",notes:["輸注時間：30 分鐘","+ ipilimumab 組合：nivolumab 360 mg Q3W + ipilimumab 1 mg/kg Q6W"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[{range:"中至重度",action:"資料有限，謹慎",status:"caution"}],clinical_note:null},
+  toxicity_note:"irAE 管理同 PD-1/PD-L1 抑制劑；雙免疫（+ ipilimumab）irAE 發生率顯著升高"
+},
+adr:{serious:["免疫相關肺炎、肝炎、腸炎、腎炎","內分泌病變","雙免疫組合 irAE 更頻繁且嚴重"],common:["疲倦","皮疹","腹瀉","關節痛"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"LFT、TFT、腎功能、血糖、胸部影像"}],
+monitoring:["雙免疫組合：irAE 監測頻率需提高","每次前：LFT、TFT"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC 相關適應症（+ ipilimumab 組合）；需符合給付規定"}},
+
+{id:"ipilimumab",generic:"Ipilimumab",brand:"YERVOY",category:"immuno",subclass:"CTLA-4 inhibitor",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2023",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/125377s118lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 一線：ipilimumab 1 mg/kg Q6W + nivolumab 360 mg Q3W",badge:"preferred",cat:"cat1"},
+  {text:"NSCLC 一線：上述 + 2 cycles 化療（無論 PD-L1）",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"1 mg/kg IV Q6W（配合 nivolumab）；NSCLC 不使用 3 mg/kg",notes:["輸注時間：30 分鐘","NSCLC 使用低劑量（1 mg/kg）以降低 irAE"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[{range:"中至重度",action:"資料有限，謹慎",status:"caution"}],clinical_note:null},
+  toxicity_note:"CTLA-4 + PD-1 聯合 irAE 發生率較高；Grade 3–4 永久停藥"
+},
+adr:{serious:["重度 irAE（CTLA-4 抑制劑 irAE 通常較 PD-1 更嚴重）","免疫性腸炎（colitis）為最常見嚴重 irAE","垂體炎（hypophysitis）"],common:["腹瀉","皮疹","疲倦","內分泌異常"],blackbox:"免疫相關嚴重不良反應（FDA Black Box）"},
+pretreatment:[{label:"基線評估",value:"LFT、TFT、腎功能、血糖、胸部影像；與 nivolumab 合用需全面基線評估"}],
+monitoring:["腹部症狀監測（colitis 警覺）","LFT、TFT、皮質醇（垂體炎評估）"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付（+ nivolumab 肺癌適應症）；需符合給付規定"}},
+
+{id:"tremelimumab",generic:"Tremelimumab",brand:"IMJUDO",category:"immuno",subclass:"CTLA-4 inhibitor",route:"IV",tw_available:false,nonnccn:false,
+label_source:"FDA 2022",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/761289s000lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"NSCLC 一線：tremelimumab 75 mg（single dose）+ durvalumab + carboplatin + paclitaxel/nab-paclitaxel（POSEIDON regimen）",badge:"acceptable",cat:null}
+],
+dosing:{main:"75 mg IV 單次（Cycle 1 only）+ durvalumab 持續",notes:["只給一次，之後繼續 durvalumab","輸注時間：60 分鐘"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[{range:"中至重度",action:"資料有限",status:"caution"}],clinical_note:null},
+  toxicity_note:"irAE 管理同 CTLA-4 抑制劑"
+},
+adr:{serious:["irAE（CTLA-4 相關）","免疫性腸炎","肝炎"],common:["疲倦","皮疹","腹瀉"],blackbox:null},
+pretreatment:[{label:"注意",value:"單次給藥後不再重複；後續改為 durvalumab 單藥維持"}],
+monitoring:["irAE 監測","LFT、TFT"],interactions:[],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+/* ══════════════════════════════════════════════
+   標靶治療 Targeted therapy
+══════════════════════════════════════════════ */
+{id:"osimertinib",generic:"Osimertinib",brand:"TAGRISSO",category:"targeted",subclass:"EGFR TKI（第三代）",genes:["EGFR"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/208065s033lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"EGFR exon 19 del 或 exon 21 L858R 突變 NSCLC 一線",badge:"preferred",cat:"cat1"},
+  {text:"EGFR T790M 突變 NSCLC（含鉑化療後進展）",badge:"preferred",cat:"cat1"},
+  {text:"術後輔助：EGFR 突變 Stage IB–IIIA NSCLC",badge:"preferred",cat:"cat1"},
+  {text:"腦轉移：CNS 穿透優異，為 EGFR 突變腦轉移首選",badge:"preferred",cat:null}
+],
+dosing:{main:"80 mg PO QD（可增量至 160 mg 用於特定 CNS 情況）",notes:["可空腹或隨餐服用","吞嚥困難：溶於 60 mL 非碳酸水（或鼻胃管）"]},
+adjustment:{
+  renal:{status:"ok",label:"通常不需調整",rules:[
+    {range:"輕至中度（CrCl ≥ 15 mL/min）",action:"不需調整",status:"ok"},
+    {range:"重度（CrCl < 15 mL/min）",action:"資料有限，謹慎",status:"no_data"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度（Child-Pugh A）",action:"不需調整",status:"ok"},
+    {range:"中至重度（Child-Pugh B/C）",action:"無官方建議，謹慎，密切監測",status:"caution"}
+  ],clinical_note:"肝功能異常時曝露量可能上升"},
+  toxicity_note:"ILD/pneumonitis：永久停藥；QTc > 500ms：暫停，恢復後考慮減量至 40 mg"
+},
+adr:{serious:["間質性肺炎（ILD，約 3–4%，可致命）","QTc 延長","心肌病變（罕見）"],common:["腹瀉","皮疹／痤瘡樣皮疹","甲溝炎","口腔炎","乾燥症"],blackbox:null},
+pretreatment:[
+  {label:"基線評估",value:"ECG（QTc 基線）、LFT、胸部影像、電解質（K、Mg）"},
+  {label:"確認",value:"T790M 二線使用需有陽性檢測結果（cfDNA 或組織）"}
+],
+monitoring:["定期 ECG（QTc 延長高風險者）","肺部症狀評估（ILD）","LFT","皮膚護理衛教"],
+interactions:["Strong CYP3A4 誘導劑（rifampicin 等）：顯著降低濃度，避免合用","QTc 延長藥物：增加 QTc 風險"],
+tw_status:{available:true,nhia_note:"健保給付一線（exon 19 del / L858R）及二線（T790M）；術後輔助適應症另查最新給付規定"}},
+
+{id:"gefitinib",generic:"Gefitinib",brand:"IRESSA",category:"targeted",subclass:"EGFR TKI（第一代）",genes:["EGFR"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2015",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2015/021399s016lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"EGFR exon 19 del 或 L858R 突變 NSCLC 一線（osimertinib 不適用時）",badge:"acceptable",cat:null}],
+dosing:{main:"250 mg PO QD",notes:["可空腹或隨餐服用","若進展可評估 T790M 再接 osimertinib"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能影響代謝",rules:[
+    {range:"中至重度（Bili > 3× ULN）",action:"謹慎，可能需減量",status:"caution"}
+  ],clinical_note:"主要 CYP3A4 代謝"},
+  toxicity_note:"Grade 3 以上皮疹或 ILD：暫停或停藥"
+},
+adr:{serious:["間質性肺炎（ILD）","肝毒性"],common:["皮疹、痤瘡","腹瀉","口腔炎","甲溝炎"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"LFT、胸部影像"}],
+monitoring:["LFT 定期監測","肺部症狀監測（ILD）"],
+interactions:["Strong CYP3A4 誘導劑：降低 gefitinib 濃度","H2 blocker / PPI：降低吸收"],
+tw_status:{available:true,nhia_note:"健保給付（EGFR 突變 NSCLC 一線）"}},
+
+{id:"erlotinib",generic:"Erlotinib",brand:"TARCEVA",category:"targeted",subclass:"EGFR TKI（第一代）",genes:["EGFR"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2016",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2016/021743s025lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"EGFR exon 19 del 或 L858R 突變 NSCLC 一線（osimertinib 不適用時）",badge:"acceptable",cat:null}],
+dosing:{main:"150 mg PO QD（空腹，餐前 1h 或餐後 2h）",notes:["空腹服用吸收較佳","配合 bevacizumab：erlotinib + bevacizumab（日本 NEJ026 trial）"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度腎功能損傷",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"肝功能異常需評估",rules:[
+    {range:"輕至中度",action:"謹慎使用，監測",status:"caution"},
+    {range:"重度",action:"不建議使用",status:"avoid"}
+  ],clinical_note:"主要肝代謝（CYP3A4/1A2）"},
+  toxicity_note:"Grade 3 皮疹或 ILD：暫停；恢復後可減量至 100 mg"
+},
+adr:{serious:["間質性肺炎","肝毒性","腎功能損傷（罕見）"],common:["皮疹（痤瘡樣）","腹瀉","食慾下降","疲倦"],blackbox:null},
+pretreatment:[{label:"空腹",value:"需空腹服用，與飲食時間有關"}],
+monitoring:["LFT","肺部症狀監測"],
+interactions:["Strong CYP3A4 誘導劑：降低濃度","Warfarin：增加出血風險","吸菸：可能降低療效（CYP1A2 誘導）"],
+tw_status:{available:true,nhia_note:"健保給付 EGFR 突變 NSCLC"}},
+
+{id:"afatinib",generic:"Afatinib",brand:"GIOTRIF",category:"targeted",subclass:"EGFR TKI（第二代，不可逆）",genes:["EGFR"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2018",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/201292s009lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"EGFR exon 19 del 或 L858R 突變 NSCLC 一線（osimertinib 不適用時）",badge:"acceptable",cat:null},
+  {text:"EGFR exon 18–21 罕見突變（部分對 osimertinib 效果有限）",badge:"acceptable",cat:null}
+],
+dosing:{main:"40 mg PO QD（空腹，餐前 1h 或餐後 3h）",notes:["依耐受性可調整為 30 mg 或 20 mg"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需調整",rules:[
+    {range:"輕至中度（CrCl > 30 mL/min）",action:"不需調整",status:"ok"},
+    {range:"重度（CrCl ≤ 30 mL/min）",action:"減量至 30 mg",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（Child-Pugh C）",action:"不建議使用",status:"avoid"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上腹瀉：暫停至 Grade 1 後減量；Grade 3 皮疹：暫停後減量"
+},
+adr:{serious:["重度腹瀉（劑量限制性）","間質性肺炎","肝毒性","口腔黏膜炎（Grade 3–4）"],common:["腹瀉","皮疹","口腔炎","甲溝炎","食慾下降"],blackbox:null},
+pretreatment:[{label:"腹瀉預防",value:"預先衛教：Grade 1–2 腹瀉可用 loperamide；積極處理避免脫水"}],
+monitoring:["腹瀉評估（每週期）","LFT","肺部症狀"],
+interactions:["P-gp 抑制劑：升高 afatinib 濃度","P-gp 誘導劑：降低濃度"],
+tw_status:{available:true,nhia_note:"健保給付 EGFR 突變 NSCLC 一線"}},
+
+{id:"dacomitinib",generic:"Dacomitinib",brand:"VIZIMPRO",category:"targeted",subclass:"EGFR TKI（第二代，不可逆）",genes:["EGFR"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2018",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/210452s000lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"EGFR exon 19 del 或 L858R 突變 NSCLC 一線（osimertinib 不適用時）",badge:"acceptable",cat:null}],
+dosing:{main:"45 mg PO QD（可減量至 30 mg 或 15 mg）",notes:["可空腹或隨餐服用"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"中至重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上皮疹或腹瀉：暫停，恢復後減量"
+},
+adr:{serious:["間質性肺炎","重度皮疹","重度腹瀉"],common:["皮疹","腹瀉","甲溝炎","口腔炎","乾燥症"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"LFT、胸部影像"}],
+monitoring:["皮膚毒性評估","LFT","腹瀉監測"],interactions:["Strong CYP3A4 誘導劑：降低濃度","PPI：降低吸收"],
+tw_status:{available:true,nhia_note:"健保給付 EGFR 突變 NSCLC 一線"}},
+
+{id:"amivantamab",generic:"Amivantamab",brand:"RYBREVANT",category:"targeted",subclass:"EGFR-MET bispecific antibody",genes:["EGFR"],route:"IV",tw_available:false,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761259s008lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"EGFR exon 20 insertion 突變 NSCLC 一線：+ carboplatin + pemetrexed（PAPILLON trial）",badge:"preferred",cat:"cat1"},
+  {text:"EGFR exon 20 insertion 突變 NSCLC：含鉑化療後進展（單藥）",badge:"preferred",cat:"cat1"},
+  {text:"EGFR ex19del 或 L858R + osimertinib：+ lazertinib（MARIPOSA trial）",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"1050 mg（體重 < 80 kg）或 1400 mg（≥ 80 kg）IV Q1W × 4，之後 Q2W",notes:["輸注時間：首次分 2 天給藥（降低過敏風險）","需使用 0.2 μm 過濾器","體重相關劑量"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  toxicity_note:"Grade 3–4 皮疹：暫停，恢復後減量；輸注反應：依嚴重度調整輸注速率或停藥"
+},
+adr:{serious:["輸注相關反應（首次給藥風險高）","靜脈血栓（VTE，較高風險）","間質性肺炎"],common:["皮疹（EGFR 相關，高頻率）","甲溝炎","低蛋白血症","疲倦"],blackbox:null},
+pretreatment:[
+  {label:"前置用藥",value:"抗組織胺 + 皮質類固醇 + 退燒藥（首次給藥前）"},
+  {label:"VTE 預防",value:"考慮預防性抗凝治療（尤其一線合併化療時）"}
+],
+monitoring:["輸注反應監測（首次給藥密切觀察）","VTE 症狀監測","皮膚毒性"],
+interactions:[],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+{id:"lazertinib",generic:"Lazertinib",brand:"LAZCLUZE",category:"targeted",subclass:"EGFR TKI（第三代）",genes:["EGFR"],route:"PO",tw_available:false,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/218690s000lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"EGFR exon 19 del 或 L858R 突變 NSCLC 一線：+ amivantamab（MARIPOSA trial）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"240 mg PO QD",notes:["可空腹或隨餐服用","與 amivantamab 合用"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[{range:"中至重度",action:"謹慎",status:"caution"}],clinical_note:null},
+  toxicity_note:"ILD：停藥；QTc 延長：減量或停藥"
+},
+adr:{serious:["間質性肺炎（ILD）","QTc 延長","靜脈血栓（與 amivantamab 合用時）"],common:["皮疹","甲溝炎","腹瀉","疲倦"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"ECG、LFT、電解質"}],
+monitoring:["ECG（QTc）","肺部症狀","LFT"],interactions:["Strong CYP3A4 誘導劑：避免"],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+{id:"alectinib",generic:"Alectinib",brand:"ALECENSA",category:"targeted",subclass:"ALK TKI（第二代）",genes:["ALK"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/208434s015lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"ALK 陽性 NSCLC 一線（ALEX trial）",badge:"preferred",cat:"cat1"},
+  {text:"ALK 陽性 NSCLC 術後輔助（ALINA trial，Stage IB–IIIA）",badge:"preferred",cat:"cat1"},
+  {text:"ALK 陽性 NSCLC 腦轉移：CNS 穿透佳，為腦轉移首選",badge:"preferred",cat:null}
+],
+dosing:{main:"600 mg PO BID（隨餐服用）",notes:["隨餐服用（提高生物利用度）","膠囊不可打開"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"任何腎功能",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"重度需調整",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（Child-Pugh C）",action:"減量至 450 mg BID",status:"caution"}
+  ],clinical_note:"主要肝代謝（CYP3A4）"},
+  toxicity_note:"Grade 3 以上肝毒性：暫停；Grade 3 bradycardia：暫停至 HR > 60 後恢復"
+},
+adr:{serious:["肝毒性（ALT/AST 上升）","間質性肺炎","Bradycardia"],common:["便秘","疲倦","水腫","肌痛","皮疹","光敏感"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"LFT、心電圖（HR）、胸部影像"}],
+monitoring:["每 2 週 LFT（前 3 個月）","心率監測（bradycardia）","光敏感衛教（防曬）"],
+interactions:["Strong CYP3A4 誘導劑：避免","Strong CYP3A4 抑制劑：謹慎"],
+tw_status:{available:true,nhia_note:"健保給付 ALK 陽性 NSCLC 一線；術後輔助給付條件另查"}},
+
+{id:"brigatinib",generic:"Brigatinib",brand:"ALUNBRIG",category:"targeted",subclass:"ALK TKI（第二代）",genes:["ALK"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2023",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/208772s012lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"ALK 陽性 NSCLC 一線（ALTA-1L trial）",badge:"preferred",cat:"cat1"},
+  {text:"Crizotinib 後進展的 ALK 陽性 NSCLC",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"90 mg PO QD × 7 天（lead-in），之後 180 mg QD",notes:["起始 90 mg lead-in 降低早期肺毒性風險","可空腹或隨餐服用"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需調整",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（CrCl < 30 mL/min）",action:"減量至 90 mg（lead-in 後維持 90 mg）",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"重度需調整",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（Child-Pugh C）",action:"減量至 90 mg QD",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上肺毒性：永久停藥（通常發生於 lead-in 期，因此 lead-in 設計重要）"
+},
+adr:{serious:["間質性肺炎（早期肺毒性，lead-in 期）","高血壓","Bradycardia","CPK 上升"],common:["噁心","疲倦","腹瀉","頭痛","視覺異常"],blackbox:null},
+pretreatment:[{label:"Lead-in",value:"90 mg × 7 天不可省略，為降低早期肺毒性的必要措施"}],
+monitoring:["前 7 天密切監測（早期肺毒性）","血壓","心率","CPK"],
+interactions:["Strong CYP3A4 誘導劑：避免","Strong CYP3A4 抑制劑：減量 50%"],
+tw_status:{available:true,nhia_note:"健保給付 ALK 陽性 NSCLC"}},
+
+{id:"lorlatinib",generic:"Lorlatinib",brand:"LORBRENA",category:"targeted",subclass:"ALK/ROS1 TKI（第三代）",genes:["ALK","ROS1"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/210868Orig1s006lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"ALK 陽性 NSCLC 一線（CROWN trial）",badge:"preferred",cat:"cat1"},
+  {text:"ALK 陽性 NSCLC：≥ 1 線 ALK TKI 後（尤其 alectinib/brigatinib 後）",badge:"preferred",cat:"cat1"},
+  {text:"ROS1 陽性 NSCLC：crizotinib/entrectinib 後進展",badge:"acceptable",cat:null}
+],
+dosing:{main:"100 mg PO QD",notes:["可空腹或隨餐服用","不可壓碎或咀嚼"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至重度腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度",action:"資料有限，謹慎",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 高血脂：使用 statin 或減量；Grade 3 CNS 效應：暫停或減量至 75 mg"
+},
+adr:{serious:["高血脂（triglyceride、cholesterol 上升，幾乎所有患者）","CNS 效應（情緒改變、認知障礙、幻覺）","間質性肺炎","水腫"],common:["水腫","體重上升","周邊神經病變","疲倦","認知改變"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"血脂（TG、cholesterol）、CNS 基線評估、LFT"}],
+monitoring:["血脂監測（每次回診，幾乎必需 statin）","CNS 症狀評估（情緒/認知）","LFT","血壓"],
+interactions:["Strong CYP3A4 誘導劑：禁用（rifampicin 等，顯著降低濃度）","Strong CYP3A4 抑制劑：減量 25 mg"],
+tw_status:{available:true,nhia_note:"健保給付 ALK 陽性 NSCLC（一線及後線）；給付條件另查最新版本"}},
+
+{id:"crizotinib",generic:"Crizotinib",brand:"XALKORI",category:"targeted",subclass:"ALK/ROS1/MET TKI（第一代）",genes:["ALK","ROS1"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2021",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/202570s023lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"ALK 陽性 NSCLC（現多作為二線後，一線已被第二/三代 TKI 取代）",badge:"acceptable",cat:null},
+  {text:"ROS1 陽性 NSCLC（entrectinib 不適用時）",badge:"acceptable",cat:null}
+],
+dosing:{main:"250 mg PO BID",notes:["可空腹或隨餐服用"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需調整",rules:[
+    {range:"CrCl ≥ 30 mL/min",action:"不需調整",status:"ok"},
+    {range:"CrCl < 30 mL/min",action:"減量至 200 mg BID",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需調整",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"中度減量至 200 mg BID；重度 250 mg QD",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 QTc 延長：停藥；Grade 3 bradycardia：暫停至 HR > 60 後減量"
+},
+adr:{serious:["QTc 延長","間質性肺炎","Bradycardia","肝毒性","視覺障礙"],common:["視力模糊（特別是暗適應）","水腫","噁心嘔吐","疲倦","ALT/AST 上升"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"ECG（QTc）、LFT、視力基線評估"}],
+monitoring:["ECG（QTc）","LFT","視力評估（暗視力）","HR 監測"],
+interactions:["Strong CYP3A4 抑制劑：升高濃度","QTc 延長藥物：增加風險"],
+tw_status:{available:true,nhia_note:"健保給付 ALK/ROS1 陽性 NSCLC"}},
+
+{id:"entrectinib",generic:"Entrectinib",brand:"ROZLYTREK",category:"targeted",subclass:"ROS1/NTRK TKI",genes:["ROS1","NTRK"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/212725s010lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"ROS1 陽性 NSCLC（含腦轉移）：一線優先選擇",badge:"preferred",cat:"cat1"},
+  {text:"NTRK fusion 陽性實體腫瘤（含 NSCLC）",badge:"preferred",cat:"cat1"}
+],
+dosing:{main:"600 mg PO QD",notes:["隨餐服用（提高吸收）","CNS 穿透佳，腦轉移有效"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（CrCl < 30 mL/min）",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度",action:"謹慎",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上 CNS 毒性（暈眩/共濟失調）：暫停至 Grade 1 後減量至 400 mg"
+},
+adr:{serious:["CHF／心臟毒性（QTc 延長）","CNS 毒性（暈眩、共濟失調、認知改變）","肝毒性"],common:["疲倦","便秘","水腫","噁心","視力模糊"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"ECG、LFT、CNS 基線（如有腦轉移）"}],
+monitoring:["ECG（QTc）","LFT","CNS 症狀評估","視力"],
+interactions:["Strong CYP3A4 誘導劑：避免","Strong CYP3A4 抑制劑：減量至 400 mg"],
+tw_status:{available:true,nhia_note:"健保給付 ROS1 陽性 NSCLC；NTRK fusion 適應症給付條件另查"}},
+
+{id:"capmatinib",generic:"Capmatinib",brand:"TABRECTA",category:"targeted",subclass:"MET TKI",genes:["MET"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213591s007lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"MET exon 14 skipping 突變 NSCLC（一線或後線）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"400 mg PO BID（隨餐服用）",notes:["隨餐服用","MET exon 14 skipping 確認後才使用"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"},{range:"重度",action:"資料有限，謹慎",status:"no_data"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上間質性肺炎：停藥；Grade 3 以上肢體水腫：暫停後減量至 300 mg BID"
+},
+adr:{serious:["間質性肺炎（ILD）","肢體水腫（液體滯留）","光敏感"],common:["噁心","嘔吐","疲倦","水腫","食慾下降"],blackbox:null},
+pretreatment:[{label:"確認",value:"需有 MET exon 14 skipping 分子檢測結果"}],
+monitoring:["肺部症狀（ILD）","肢體水腫監測","LFT","光敏感衛教（防曬）"],
+interactions:["Strong CYP3A4 誘導劑：避免（降低濃度）"],
+tw_status:{available:true,nhia_note:"健保給付 MET exon 14 skipping 突變 NSCLC；需基因檢測報告"}},
+
+{id:"tepotinib",generic:"Tepotinib",brand:"TEPMETKO",category:"targeted",subclass:"MET TKI",genes:["MET"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/214096s003lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"MET exon 14 skipping 突變 NSCLC（一線或後線）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"450 mg PO QD（隨餐服用）",notes:["隨餐服用，每日一次（較 capmatinib BID 方便）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至重度（透析前）",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3 以上 ILD：停藥；液體滯留 Grade 3：暫停後減量至 225 mg"
+},
+adr:{serious:["間質性肺炎","液體滯留（水腫、肋膜積液）","肝毒性"],common:["水腫","噁心","腹瀉","疲倦","ALT/AST 上升"],blackbox:null},
+pretreatment:[{label:"確認",value:"需有 MET exon 14 skipping 分子檢測結果"}],
+monitoring:["液體滯留監測（體重、腳踝水腫）","肺部症狀","LFT"],
+interactions:["Strong CYP3A4 誘導劑：避免"],
+tw_status:{available:true,nhia_note:"健保給付 MET exon 14 skipping 突變 NSCLC；需基因檢測報告"}},
+
+{id:"selpercatinib",generic:"Selpercatinib",brand:"RETEVMO",category:"targeted",subclass:"RET TKI（高選擇性）",genes:["RET"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/213246s014lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"RET fusion 陽性 NSCLC（一線或後線）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"120 mg PO BID（體重 < 50 kg）；160 mg PO BID（≥ 50 kg）",notes:["空腹或隨餐均可（避免高脂飲食影響吸收）","腦轉移有效"]},
+adjustment:{
+  renal:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（CrCl < 30 mL/min）",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需調整",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度（Child-Pugh B/C）",action:"減量（80 mg BID 或 120 mg QD）",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 QTc 延長（> 500ms）：停藥；Grade 3 以上肝毒性：暫停後減量"
+},
+adr:{serious:["QTc 延長","肝毒性（ALT/AST）","高血壓","間質性肺炎"],common:["水腫","疲倦","口乾","腹瀉","高血壓","ALT/AST 上升"],blackbox:null},
+pretreatment:[
+  {label:"基線評估",value:"ECG（QTc）、LFT、血壓、電解質"},
+  {label:"確認",value:"需有 RET fusion 分子檢測結果（RNA-based NGS 靈敏度較佳）"}
+],
+monitoring:["ECG（QTc，每月前 6 個月）","LFT（前 3 個月每 2 週）","血壓"],
+interactions:["Strong CYP3A4 抑制劑：減量（40 mg BID 或 80 mg QD）","Strong CYP3A4 誘導劑：避免","PPI：可降低 selpercatinib 吸收，建議改用 H2 blocker 或短效制酸劑"],
+tw_status:{available:true,nhia_note:"健保給付 RET fusion 陽性 NSCLC；需 NGS 報告"}},
+
+{id:"pralsetinib",generic:"Pralsetinib",brand:"GAVRETO",category:"targeted",subclass:"RET TKI（高選擇性）",genes:["RET"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/213721s016lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"RET fusion 陽性 NSCLC（一線或後線）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"400 mg PO QD（空腹，餐前至少 1 小時或餐後至少 2 小時）",notes:["空腹服用重要","腦轉移穿透佳"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"},{range:"重度",action:"資料有限，謹慎",status:"no_data"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 肺毒性：永久停藥；Grade 3–4 肝毒性：暫停後減量"
+},
+adr:{serious:["間質性肺炎（ILD）","肝毒性","高血壓","骨髓抑制"],common:["便秘","疲倦","肌痛","高血壓","ALT/AST 上升"],blackbox:null},
+pretreatment:[
+  {label:"空腹",value:"空腹服用為關鍵，隨餐服用顯著降低吸收"},
+  {label:"確認",value:"需有 RET fusion 檢測結果"}
+],
+monitoring:["LFT（前 3 個月頻繁監測）","肺部症狀","血壓","CBC"],
+interactions:["Strong CYP3A4 誘導劑：避免","PPI/強酸抑制劑：降低吸收（空腹服用可部分緩解）"],
+tw_status:{available:true,nhia_note:"健保給付 RET fusion 陽性 NSCLC；需 NGS 報告"}},
+
+{id:"sotorasib",generic:"Sotorasib",brand:"LUMAKRAS",category:"targeted",subclass:"KRAS G12C 抑制劑",genes:["KRAS"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2025",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/214665s009lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"KRAS G12C 突變 NSCLC：含鉑化療後進展（二線後）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"960 mg PO QD（隨餐服用）",notes:["隨餐服用（高脂飲食提高 Cmax）","960 mg 為 FDA 核准劑量（NCCN 亦列 240 mg 參考）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"},{range:"重度",action:"資料有限，謹慎",status:"no_data"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度（Child-Pugh B/C）",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 肝毒性：暫停至 Grade 1 後減量至 480 mg；Grade 3–4 ILD：永久停藥"
+},
+adr:{serious:["肝毒性（ALT/AST 顯著上升）","間質性肺炎","腹瀉"],common:["腹瀉","噁心","疲倦","ALT/AST 上升","肌肉骨骼痛"],blackbox:null},
+pretreatment:[
+  {label:"確認",value:"需有 KRAS G12C 突變分子檢測結果"},
+  {label:"基線",value:"LFT、胸部影像"}
+],
+monitoring:["LFT（前 3 個月每 3 週監測）","腹瀉症狀","肺部症狀（ILD）"],
+interactions:["PPI：降低 sotorasib 吸收（建議改用 H2 blocker）","Strong CYP3A4 誘導劑：避免","P-gp 底物：sotorasib 可能抑制 P-gp"],
+tw_status:{available:true,nhia_note:"健保給付 KRAS G12C 突變 NSCLC；需分子檢測報告"}},
+
+{id:"adagrasib",generic:"Adagrasib",brand:"KRAZATI",category:"targeted",subclass:"KRAS G12C 抑制劑",genes:["KRAS"],route:"PO",tw_available:false,nonnccn:false,
+label_source:"FDA 2022",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/216340s000lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"KRAS G12C 突變 NSCLC：含鉑化療後進展（二線後）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"600 mg PO BID",notes:["可空腹或隨餐服用","QTc 延長風險較 sotorasib 明顯"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 QTc 延長：停藥；Grade 3–4 肝毒性：暫停後減量"
+},
+adr:{serious:["QTc 延長（較 sotorasib 更需監測）","肝毒性","間質性肺炎","CNS 毒性"],common:["腹瀉","噁心","嘔吐","疲倦","ALT/AST 上升"],blackbox:null},
+pretreatment:[{label:"基線評估",value:"ECG（QTc）、LFT、電解質"}],
+monitoring:["ECG（QTc，每月）","LFT","CNS 症狀"],
+interactions:["Strong CYP3A4 抑制劑：升高濃度","Strong CYP3A4 誘導劑：避免","QTc 延長藥物：避免"],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+{id:"dabrafenib",generic:"Dabrafenib + Trametinib",brand:"TAFINLAR + MEKINIST",category:"targeted",subclass:"BRAF/MEK 抑制劑組合",genes:["BRAF"],route:"PO",tw_available:true,nonnccn:false,
+label_source:"FDA 2022",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/202806s023lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"BRAF V600E 突變 NSCLC（一線或後線）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"Dabrafenib 150 mg PO BID + Trametinib 2 mg PO QD（空腹服用）",notes:["兩藥合用（不建議單用 dabrafenib）","空腹服用（餐前 1h 或餐後 2h）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"發燒（最常見）：暫停 dabrafenib（trametinib 可繼續）；Grade 3 皮疹：暫停後減量"
+},
+adr:{serious:["發燒（dabrafenib 特有，高頻率）","出血（trametinib 相關）","心肌病變（trametinib）","新發皮膚癌（paradoxical MAPK activation，較黑色素瘤用量少）"],common:["發燒、發冷","皮疹","疲倦","噁心","關節痛"],blackbox:null},
+pretreatment:[
+  {label:"確認",value:"需有 BRAF V600E 突變分子檢測結果"},
+  {label:"基線評估",value:"心臟超音波（LVEF）、眼科檢查、皮膚科評估"}
+],
+monitoring:["體溫監測（發燒警覺）","心功能（LVEF，每 2–3 個月）","皮膚腫瘤篩查","眼科"],
+interactions:["Strong CYP3A4 誘導劑：避免","空腹服用兩藥均重要"],
+tw_status:{available:true,nhia_note:"健保給付 BRAF V600E 突變 NSCLC；需分子檢測報告"}},
+
+{id:"larotrectinib",generic:"Larotrectinib",brand:"VITRAKVI",category:"targeted",subclass:"NTRK TKI",genes:["NTRK"],route:"PO",tw_available:false,nonnccn:false,
+label_source:"FDA 2022",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/210861s011lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"NTRK fusion 陽性實體腫瘤（含 NSCLC）：tumor-agnostic 適應症",badge:"preferred",cat:"cat1"}],
+dosing:{main:"100 mg PO BID",notes:["可空腹或隨餐服用","CNS 穿透佳"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需調整",rules:[
+    {range:"中至重度（Child-Pugh B/C）",action:"減量 50%",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 CNS 毒性（暈眩）：暫停至 Grade 1 後減量"
+},
+adr:{serious:["CNS 毒性（暈眩、共濟失調）","肝毒性"],common:["疲倦","噁心","便秘","水腫","暈眩"],blackbox:null},
+pretreatment:[{label:"確認",value:"需有 NTRK fusion 分子檢測結果（RNA-based 最佳）"}],
+monitoring:["CNS 症狀評估","LFT"],
+interactions:["Strong CYP3A4 誘導劑：避免","Strong CYP3A4 抑制劑：減量 50%"],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+/* ══════════════════════════════════════════════
+   Antiangiogenic
+══════════════════════════════════════════════ */
+{id:"bevacizumab",generic:"Bevacizumab",brand:"AVASTIN / 學名藥",category:"angio",subclass:"VEGF 抗體",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2023",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/125085s341lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"非鱗狀 NSCLC 一線：bevacizumab + carboplatin + paclitaxel（± atezolizumab：ABCP regimen）",badge:"preferred",cat:"cat1"},
+  {text:"EGFR 突變 NSCLC 一線：+ erlotinib（日本 JO25567 trial；部分 NCCN 情境）",badge:"acceptable",cat:null}
+],
+dosing:{main:"15 mg/kg IV Q3W（NSCLC 一線）",notes:["輸注時間：首次 90 分鐘；後縮短至 60 分鐘，再 30 分鐘","不可用於鱗狀 NSCLC（出血風險）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"ok",label:"不需調整",rules:[{range:"肝功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  toxicity_note:"嚴重出血事件：永久停藥；Grade 3–4 高血壓：暫停，血壓控制後再評估；腸穿孔：永久停藥"
+},
+adr:{serious:["出血（鱗狀細胞癌禁用）","高血壓","血栓（動靜脈）","腸穿孔","傷口癒合延遲","蛋白尿"],common:["高血壓","疲倦","頭痛","鼻出血","蛋白尿"],blackbox:"出血、胃腸穿孔、傷口癒合延遲（FDA Black Box）"},
+pretreatment:[
+  {label:"禁忌",value:"鱗狀 NSCLC 禁用；近期手術（4 週內）禁用；活動性出血禁用"},
+  {label:"基線評估",value:"血壓、尿蛋白（24h 尿蛋白或 urine protein:creatinine ratio）"}
+],
+monitoring:["血壓（每次前）","尿蛋白（定期）","出血症狀監測","傷口癒合評估"],
+interactions:["Sunitinib：藥物交互作用風險","手術前後 4 週避免使用"],
+tw_status:{available:true,nhia_note:"健保給付非鱗狀 NSCLC 一線（+ carboplatin + paclitaxel）；需符合給付規定"}},
+
+{id:"ramucirumab",generic:"Ramucirumab",brand:"CYRAMZA",category:"angio",subclass:"VEGFR-2 抗體",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2022",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/125477s069lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"NSCLC 二線：ramucirumab + docetaxel（含鉑化療後進展）",badge:"preferred",cat:"cat1"}],
+dosing:{main:"10 mg/kg IV Q3W（+ docetaxel）",notes:["輸注時間：60 分鐘","需抗組織胺前置用藥"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"caution",label:"重度需評估",rules:[
+    {range:"輕至中度",action:"不需調整",status:"ok"},
+    {range:"重度（Bili > 3× ULN）",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"嚴重出血：停藥；Grade 3 高血壓：暫停至控制後恢復"
+},
+adr:{serious:["出血","高血壓","動靜脈血栓","腸穿孔（罕見）"],common:["疲倦","高血壓","腹痛","噁心"],blackbox:"出血、胃腸穿孔（FDA Black Box）"},
+pretreatment:[
+  {label:"前置用藥",value:"抗組織胺（diphenhydramine）給藥前 30 分鐘"},
+  {label:"禁忌",value:"活動性出血；近期手術"}
+],
+monitoring:["血壓","出血症狀","傷口癒合"],interactions:[],
+tw_status:{available:true,nhia_note:"健保給付 NSCLC 二線（+ docetaxel）；需符合給付規定"}},
+
+{id:"necitumumab",generic:"Necitumumab",brand:"PORTRAZZA",category:"angio",subclass:"EGFR 抗體（第一代 IgG1）",route:"IV",tw_available:false,nonnccn:false,
+label_source:"FDA 2015",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2015/125468s000lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[{text:"鱗狀 NSCLC 一線：necitumumab + gemcitabine + cisplatin（SQUIRE trial）",badge:"acceptable",cat:null}],
+dosing:{main:"800 mg IV Days 1, 8 Q3W",notes:["輸注時間：60 分鐘"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"腎功能損傷",action:"不需調整",status:"ok"}],clinical_note:null},
+  hepatic:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"}],clinical_note:null},
+  toxicity_note:"Grade 3 皮疹：暫停後減量；Grade 3–4 低鎂血症：補充至恢復"
+},
+adr:{serious:["低鎂血症（嚴重，需監測）","心臟驟停（與低鎂相關）","血栓栓塞","輸注相關反應"],common:["皮疹","低鎂血症","疲倦","嘔吐"],blackbox:"心臟驟停（低鎂）、靜脈血栓（FDA Black Box）"},
+pretreatment:[
+  {label:"禁忌",value:"非鱗狀 NSCLC 禁用（SQUIRE 試驗僅限鱗狀）"},
+  {label:"基線評估",value:"血鎂（需正常才可給藥）"}
+],
+monitoring:["血鎂（每次前）","心電圖監測","輸注反應"],interactions:[],
+tw_status:{available:false,nhia_note:"台灣未上市（截至 2025 年）"}},
+
+/* ══════════════════════════════════════════════
+   ADC
+══════════════════════════════════════════════ */
+{id:"t_dxd",generic:"Trastuzumab deruxtecan",brand:"ENHERTU",category:"adc",subclass:"HER2-directed ADC",genes:["HER2"],route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2024",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761139s033lbl.pdf",nccn_ver:"NCCN NSCLC 2025",
+indications:[
+  {text:"HER2 突變（HER2 mutation，非 overexpression）NSCLC：含鉑化療後進展",badge:"preferred",cat:"cat1"},
+  {text:"HER2 overexpression NSCLC：部分 NCCN 情境（資料持續更新）",badge:"acceptable",cat:null}
+],
+dosing:{main:"5.4 mg/kg IV Q3W",notes:["輸注時間：首次 90 分鐘；後縮短至 30 分鐘","需使用 0.2 μm 過濾器","HER2 mutation 確認（通常以 NGS 檢測）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[{range:"輕至中度",action:"不需調整",status:"ok"},{range:"重度",action:"謹慎，資料有限",status:"no_data"}],clinical_note:null},
+  hepatic:{status:"caution",label:"中重度需評估",rules:[
+    {range:"輕度",action:"不需調整",status:"ok"},
+    {range:"中至重度",action:"謹慎，資料有限",status:"caution"}
+  ],clinical_note:null},
+  toxicity_note:"Grade 3–4 ILD：永久停藥；Grade 3–4 骨髓抑制：暫停至恢復後減量"
+},
+adr:{serious:["間質性肺炎（ILD）為最重要嚴重毒性（約 10%，可致命）","骨髓抑制","左心室功能下降"],common:["噁心","嘔吐","疲倦","脫髮","便秘","食慾下降"],blackbox:"間質性肺炎（ILD）（FDA Black Box）"},
+pretreatment:[
+  {label:"前置用藥",value:"5-HT3 拮抗劑 + dexamethasone（強致吐性）；部分方案加 NK1 拮抗劑"},
+  {label:"基線評估",value:"胸部影像（ILD 基線）、心臟超音波（LVEF）"},
+  {label:"確認",value:"HER2 mutation 分子檢測（NGS）"}
+],
+monitoring:["肺部症狀密切監測（ILD）","LVEF（每 3 個月）","CBC"],
+interactions:["P-gp 及 CYP3A4 底物：DXD payload 可能影響"],
+tw_status:{available:true,nhia_note:"健保給付 HER2 突變 NSCLC；需 NGS 報告；HER2 overexpression 給付條件另查"}},
+
+/* ══════════════════════════════════════════════
+   BiTE
+══════════════════════════════════════════════ */
+{id:"tarlatamab",generic:"Tarlatamab",brand:"IMDELLTRA",category:"bite",subclass:"DLL3 × CD3 Bispecific T-cell Engager",route:"IV",tw_available:true,nonnccn:false,
+label_source:"FDA 2025（full approval Nov 2025）",label_url:"https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/761344s001lbl.pdf",nccn_ver:"NCCN SCLC V2.2026",
+indications:[
+  {text:"ES-SCLC 二線：含鉑化療後進展（DeLLphi-304，OS 優於標準化療）",badge:"preferred",cat:"cat1"},
+  {text:"SCLC 腦轉移：NCCN Category 2A 建議",badge:"acceptable",cat:null}
+],
+dosing:{main:"Step-up dosing：Cycle 1 Day 1 給 1 mg → Day 8 起給 10 mg Q2W",notes:["Step-up 劑量為必要設計（降低 CRS 風險，不可省略）","輸注時間：1 mg 給藥：60 分鐘；10 mg：30 分鐘","需住院觀察（首次 1 mg 及首次 10 mg 給藥後）"]},
+adjustment:{
+  renal:{status:"ok",label:"不需調整",rules:[
+    {range:"輕至中度腎功能損傷",action:"不需調整（IgG 降解為主要代謝途徑）",status:"ok"},
+    {range:"重度腎功能損傷",action:"資料有限，但理論上不受腎功能影響",status:"no_data"}
+  ],clinical_note:"Tarlatamab 為 IgG 型生物製劑，主要透過蛋白質降解代謝，腎功能及肝功能對 PK 影響極小"},
+  hepatic:{status:"ok",label:"不需調整",rules:[{range:"任何肝功能程度",action:"不需調整",status:"ok"}],clinical_note:null},
+  toxicity_note:"Grade 3–4 CRS：停止輸注，給予 tocilizumab ± 皮質類固醇；Grade 3–4 ICANS：停藥，高劑量類固醇"
+},
+adr:{serious:["CRS（Cytokine Release Syndrome）：Grade 1 42%、Grade 2 13%、Grade 3 1%；主要發生於前 2 次給藥","ICANS（免疫效應細胞相關神經毒性）：少見但可嚴重","骨髓抑制（Grade 3–4 neutropenia、lymphopenia）"],common:["疲倦","食慾下降","發燒","便秘","噁心"],blackbox:"CRS 及神經毒性（ICANS）（FDA Black Box）"},
+pretreatment:[
+  {label:"前置用藥",value:"解熱藥（acetaminophen）+ 抗組織胺 + 皮質類固醇（給藥前 30–60 分鐘）"},
+  {label:"住院觀察",value:"1 mg 首次給藥後觀察至少 24 小時；首次 10 mg 給藥後觀察至少 24 小時"},
+  {label:"備用",value:"備妥 tocilizumab（CRS 緊急處理）；需有輸注反應處理能力的醫療單位才可給藥"}
+],
+monitoring:["CRS 症狀監測（發燒、低血壓、低氧）：前 24h 密切監測","神經系統評估（ICANS）：混亂、定向力障礙、語言障礙","CBC 定期監測","每次給藥前確認 ECOG PS"],
+interactions:["理論上 CYP450 底物受 CRS 誘發之 IL-6 影響（CYP3A4 抑制）；高度 CRS 期間監測 narrow TI 藥物（如 warfarin）"],
+tw_status:{available:true,nhia_note:"台灣已上市（TFDA 加速核准）；健保給付狀態請查最新版本"}}
+];
+
+var currentCat="all",currentGene="all",currentDrug=null;
+
+function getCatColor(c){
+  if(c==="chemo")return"#533AB7";if(c==="immuno")return"#0F6E56";if(c==="targeted")return"#993C1D";
+  if(c==="angio")return"#185FA5";if(c==="adc")return"#7F77DD";if(c==="bite")return"#D4537E";
+  return"#888780";
+}
+function getCatLabel(c){
+  if(c==="chemo")return"化療";if(c==="immuno")return"免疫治療";if(c==="targeted")return"標靶治療";
+  if(c==="angio")return"Antiangiogenic";if(c==="adc")return"ADC";if(c==="bite")return"BiTE";
+  return c;
+}
+
+function setCat(cat,btn){
+  currentCat=cat;currentGene="all";
+  document.querySelectorAll('#catBar .filter-btn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  var sub=document.getElementById('subBar');
+  if(cat==="targeted"){sub.classList.add('visible');document.querySelectorAll('#subBar .filter-btn').forEach(function(b){b.classList.remove('active');if(b.dataset.gene==="all")b.classList.add('active')});}
+  else sub.classList.remove('visible');
+  renderList();
+}
+
+function setGene(gene,btn){
+  currentGene=gene;
+  document.querySelectorAll('#subBar .filter-btn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList(){
+  var q=document.getElementById('searchInput').value.toLowerCase();
+  var list=document.getElementById('drugList');
+  var count=0;
+  list.innerHTML='';
+  DRUGS.forEach(function(d){
+    if(currentCat!=='all'&&d.category!==currentCat)return;
+    if(currentCat==='targeted'&&currentGene!=='all'){if(!d.genes||d.genes.indexOf(currentGene)===-1)return;}
+    if(q&&d.generic.toLowerCase().indexOf(q)===-1&&d.brand.toLowerCase().indexOf(q)===-1&&d.subclass.toLowerCase().indexOf(q)===-1)return;
+    count++;
+    var div=document.createElement('div');
+    div.className='drug-item'+(currentDrug&&currentDrug.id===d.id?' active':'');
+    div.onclick=(function(x){return function(){selectDrug(x)}})(d);
+    var geneTag='';
+    if(d.genes&&d.genes.length)geneTag=d.genes.map(function(g){return'<span class="tag tag-gene">'+g+'</span>'}).join('');
+    var badges='';
+    if(!d.tw_available)badges+='<span class="badge-notw">台灣未上市</span>';
+    if(d.nonnccn)badges+='<span class="badge-nonnccn">非NCCN</span>';
+    div.innerHTML='<div class="drug-item-dot" style="background:'+getCatColor(d.category)+'"></div>'+
+      '<div class="drug-item-info">'+
+        '<div class="drug-item-generic">'+d.generic+'</div>'+
+        '<div class="drug-item-brand">'+d.brand+'</div>'+
+        '<div class="drug-item-meta">'+
+          '<span class="tag tag-'+d.category+'">'+getCatLabel(d.category)+'</span>'+
+          geneTag+badges+
+          '<span class="label-ver">'+d.label_source.split('（')[0]+'</span>'+
+        '</div>'+
+      '</div>';
+    list.appendChild(div);
+  });
+  document.getElementById('drugCount').textContent=count+' 種藥物';
+}
+
+function selectDrug(d){
+  currentDrug=d;renderList();renderDetail(d);
+  if(window.innerWidth<=700)document.getElementById('detailPane').classList.add('mobile-open');
+}
+
+function closePanel(){document.getElementById('detailPane').classList.remove('mobile-open')}
+
+function adjSC(s){if(s==="ok")return"adj-ok";if(s==="caution")return"adj-caution";if(s==="avoid")return"adj-avoid";return"adj-no-data"}
+function adjSL(s){if(s==="ok")return"可使用";if(s==="caution")return"謹慎";if(s==="avoid")return"避免";return"資料不足"}
+
+function renderAdj(adj){
+  if(!adj)return'';
+  var h='<table class="adj-table"><thead><tr><th>情況</th><th>建議</th></tr></thead><tbody>';
+  adj.rules.forEach(function(r){h+='<tr><td>'+r.range+'</td><td><span class="adj-status '+adjSC(r.status)+'">'+adjSL(r.status)+'</span><div class="adj-detail">'+r.action+'</div></td></tr>'});
+  h+='</tbody></table>';
+  if(adj.clinical_note)h+='<div class="adj-note">臨床提醒：'+adj.clinical_note+'</div>';
+  return h;
+}
+
+function renderDetail(d){
+  document.getElementById('emptyState').style.display='none';
+  var el=document.getElementById('detailContent');
+  el.className='detail-content visible';
+
+  var tagHtml='<span class="tag tag-'+d.category+'">'+getCatLabel(d.category)+'</span>';
+  tagHtml+=' <span class="tag" style="background:var(--surface2);color:var(--text2)">'+d.subclass+'</span>';
+  tagHtml+=' <span class="tag" style="background:var(--surface2);color:var(--text2)">'+d.route+'</span>';
+  if(d.genes&&d.genes.length)d.genes.forEach(function(g){tagHtml+=' <span class="tag tag-gene">'+g+'</span>'});
+  if(!d.tw_available)tagHtml+=' <span class="badge-notw">台灣未上市</span>';
+  if(d.nonnccn)tagHtml+=' <span class="badge-nonnccn" style="font-size:11px;padding:2px 8px">⚠ 非NCCN收載</span>';
+
+  var indH=d.indications.map(function(i){
+    var b='';
+    if(i.badge==='preferred')b+='<span class="nccn-badge nccn-preferred">Preferred</span>';
+    else if(i.badge==='acceptable')b+='<span class="nccn-badge nccn-acceptable">Acceptable</span>';
+    if(i.cat==='cat1')b+=' <span class="nccn-badge nccn-cat1">Cat.1</span>';
+    return'<div class="indication-item">'+b+'<span>'+i.text+'</span></div>';
+  }).join('');
+
+  var doseH='<div class="card"><div class="dose-main">'+d.dosing.main+'</div>';
+  if(d.dosing.notes&&d.dosing.notes.length)doseH+=d.dosing.notes.map(function(n){return'<div class="dose-note">• '+n+'</div>'}).join('');
+  doseH+='</div>';
+
+  var adjH='<div class="card">'+
+    '<div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:9px">腎功能調整</div>'+renderAdj(d.adjustment.renal)+
+    '<div style="font-size:11px;font-weight:600;color:var(--text2);margin:13px 0 9px">肝功能調整</div>'+renderAdj(d.adjustment.hepatic);
+  if(d.adjustment.toxicity_note)adjH+='<div style="font-size:11px;font-weight:600;color:var(--text2);margin:12px 0 5px">毒性調整（摘要）</div><div class="adj-note">'+d.adjustment.toxicity_note+'</div>';
+  adjH+='</div>';
+  adjH+='<div style="font-size:10px;color:var(--text3);margin-top:5px;padding-left:2px">精算請參考原始仿單或院內規範</div>';
+
+  var adrH='<div class="adr-grid">'+
+    '<div class="adr-box serious"><div class="adr-box-title">嚴重／需監測</div>'+d.adr.serious.map(function(a){return'<div class="adr-item"><span class="adr-dot"></span>'+a+'</div>'}).join('')+'</div>'+
+    '<div class="adr-box common"><div class="adr-box-title">常見</div>'+d.adr.common.map(function(a){return'<div class="adr-item"><span class="adr-dot"></span>'+a+'</div>'}).join('')+'</div>'+
+    '</div>';
+  if(d.adr.blackbox)adrH+='<div class="blackbox"><div class="blackbox-title">Black Box Warning</div>'+d.adr.blackbox+'</div>';
+
+  var preH='';
+  if((d.pretreatment&&d.pretreatment.length)||(d.monitoring&&d.monitoring.length)||(d.interactions&&d.interactions.length)){
+    preH='<div class="section"><div class="section-title">給藥關鍵注意</div><div class="card">';
+    if(d.pretreatment&&d.pretreatment.length){
+      d.pretreatment.forEach(function(p){preH+='<div class="pretreat-item"><div class="pretreat-label">'+p.label+'</div><div class="pretreat-value">'+p.value+'</div></div>'});
+    }
+    if(d.monitoring&&d.monitoring.length){
+      preH+='<div style="font-size:11px;font-weight:600;color:var(--text2);margin:11px 0 5px;padding-top:9px;border-top:1px solid var(--border)">監測重點</div>';
+      d.monitoring.forEach(function(m){preH+='<div class="pretreat-item" style="border:none;padding:2px 0"><div class="pretreat-value">• '+m+'</div></div>'});
+    }
+    if(d.interactions&&d.interactions.length){
+      preH+='<div style="font-size:11px;font-weight:600;color:var(--text2);margin:11px 0 5px;padding-top:9px;border-top:1px solid var(--border)">重要藥物交互作用</div>';
+      d.interactions.forEach(function(i){preH+='<div class="pretreat-item" style="border:none;padding:2px 0"><div class="pretreat-value" style="color:var(--warn-text)">• '+i+'</div></div>'});
+    }
+    preH+='</div></div>';
+  }
+
+  var twH='<div class="section"><div class="section-title">台灣現況</div><div class="card">'+
+    '<div class="tw-row"><div class="tw-label">上市狀態</div><div class="tw-val"><span class="'+(d.tw_available?'status-available':'status-na')+'">'+(d.tw_available?'已於台灣上市':'台灣未上市')+'</span></div></div>';
+  if(d.nonnccn)twH+='<div class="tw-row"><div class="tw-label">NCCN 狀態</div><div class="tw-val" style="color:var(--warn)">⚠ 非 NCCN 收載；依日本／台灣指引使用</div></div>';
+  if(d.tw_status&&d.tw_status.nhia_note)twH+='<div class="tw-row"><div class="tw-label">健保給付</div><div class="tw-val">'+d.tw_status.nhia_note+'</div></div>';
+  twH+='</div></div>';
+
+  el.innerHTML=
+    '<div class="detail-header">'+
+      '<div class="detail-generic">'+d.generic+'</div>'+
+      '<div class="detail-brand">'+d.brand+'</div>'+
+      '<div class="detail-tags">'+tagHtml+'</div>'+
+      '<div class="detail-source">'+
+        '<span>仿單：<strong>'+d.label_source+'</strong></span>'+
+        '<a href="'+d.label_url+'" target="_blank">官方 PDF ↗</a>'+
+        '<span style="color:var(--border2)">|</span>'+
+        '<span>'+d.nccn_ver+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="section"><div class="section-title">肺癌適應症（NCCN）</div><div class="card">'+indH+'</div></div>'+
+    '<div class="section"><div class="section-title">標準劑量</div>'+doseH+'</div>'+
+    '<div class="section"><div class="section-title">劑量調整速查</div>'+adjH+'</div>'+
+    '<div class="section"><div class="section-title">副作用</div>'+adrH+'</div>'+
+    preH+twH+
+    '<div class="footer-note">本工具為臨床速查參考，內容以 FDA 仿單及 NCCN 指引為主要依據。精確劑量計算、個別病患調整及最新更新請回查原始文獻或院內規範。<br>資料版本：'+d.label_source+'｜'+d.nccn_ver+'</div>';
+}
+
+renderList();
+</script>
+</body>
+</html>
